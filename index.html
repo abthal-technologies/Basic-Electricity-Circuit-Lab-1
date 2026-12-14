@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Resistor Circuit Lab – GCE A/L Physics</title>
+<meta name="claude:search" content="Interactive 2D DC resistor circuit simulator for GCE Advanced Level Physics in Sri Lanka. Build series, parallel, bridge and potentiometer circuits with ammeters, voltmeter, rheostats, exam-style voltage and current graphs, Kirchhoff law values and JPEG downloads. Bilingual English and Tamil, mobile friendly, full screen landscape, like a PhET circuit kit.">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--ink:#0f1b2d;--mut:#5b6b82;--line:#d8e0ee;--acc:#2563eb;--part:#1e293b;--grid:#9fb0cc;--amb:#d97706;--ta:"Noto Sans Tamil","Latha","Nirmala UI",system-ui,sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#131c2e;--ink:#e8eefb;--mut:#93a4c0;--line:#25334d;--acc:#60a5fa;--part:#cbd5e1;--grid:#3a4a68;--amb:#fbbf24;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1220;--card:#131c2e;--ink:#e8eefb;--mut:#93a4c0;--line:#25334d;--acc:#60a5fa;--part:#cbd5e1;--grid:#3a4a68;--amb:#fbbf24;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.app{max-width:760px;margin:0 auto;padding:12px}
+.l{display:flex;flex-direction:column;line-height:1.15;text-align:left}.l small{font:400 .72em var(--ta);color:var(--mut)}
+header{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+header h1{margin:0;font-size:1.25rem}header .l small{color:#dbe4ff}header .sub{margin-top:6px;font-size:.82rem;opacity:.95}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.card h2,.tp h2{margin:0 0 6px;font-size:.95rem}
+canvas{display:block;width:100%;border-radius:10px;background:var(--card);touch-action:none}
+canvas.gr{height:190px;touch-action:auto;border:1px solid var(--line)}
+.hint{display:flex;justify-content:space-between;gap:8px;align-items:flex-end;margin-top:6px;font-size:.82rem}
+.leg{height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(220 80% 50%),hsl(110 80% 50%),hsl(0 80% 50%));margin-top:8px}
+.legr{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mut)}
+.row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}
+button.b{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 11px;min-height:44px;cursor:pointer;font:600 .84rem system-ui}
+button.b.on{background:var(--acc);border-color:var(--acc);color:#fff}button.b.on .l small{color:#e0e9ff}
+button.b.del{color:#e11d48}#tools button{touch-action:pan-x}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border:0}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.i{color:var(--amb)}.v{color:var(--acc)}.g{color:#059669}.r{color:#e11d48}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin-bottom:6px}
+.ctl input[type=range]{grid-column:1/3;width:100%;accent-color:var(--acc)}
+input[type=number]{width:84px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:1rem}
+.law{font-size:.85rem;padding:6px 0;border-bottom:1px dashed var(--line)}.law code{font-weight:700;color:var(--acc)}
+.think{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(37,99,235,.1));border-radius:10px;padding:10px}
+.ans{display:none;margin-top:8px;padding:8px;border-radius:8px;background:var(--bg)}.ans.s{display:block}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.tabs button{flex:1 0 auto}
+.tp{display:none}.tp.on{display:block}
+.kr{font-size:.86rem;padding:4px 0;line-height:1.5}
+#sim.fs{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:6px;padding-top:max(6px,env(safe-area-inset-top))}
+#sim.fs .leg,#sim.fs .legr,#sim.fs #opts,#sim.fs #spw,#sim.fs .hint,#sim.fs .tip{display:none}
+#sim.fs #tools{width:100%}
+#fsx{display:none;position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:60}#sim.fs #fsx{display:block}
+#selCtl.ov{position:fixed;bottom:8px;right:8px;max-width:270px;max-height:46vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;z-index:55}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99;background:#111827;color:#fff;border-radius:12px;padding:10px 14px;opacity:0;transition:opacity .3s;pointer-events:none;font-size:.85rem}#toast small{color:#cbd5e1}
+footer{text-align:center;color:var(--mut);font-size:.78rem;padding:10px 0 18px}footer small{display:block;font-family:var(--ta)}
+</style></head><body><div class="app">
+<header><h1 class="l">Resistor Circuit Lab<small>மின்தடைச் சுற்று ஆய்வகம்</small></h1>
+<div class="sub l">GCE A/L Physics · Current Electricity<small>கபொத உயர்தரம் பௌதிகவியல் · மின்னோட்டவியல்</small></div></header>
+
+<div class="card"><h2 class="l">Examples<small>எடுத்துக்காட்டுகள்</small></h2><div class="row" id="pre"></div></div>
+
+<div class="card" id="sim"><button class="b del" id="fsx"><span class="l">✕ Exit<small>வெளியேறு</small></span></button>
+<div class="row" id="tools"></div>
+<div class="l tip" style="font-size:.74rem;margin:0 0 6px">Tap a tool, or drag it onto the board<small>கருவியைத் தொடவும், அல்லது பலகையில் இழுத்து விடவும்</small></div>
+<canvas id="cv"></canvas>
+<div class="leg"></div><div class="legr"><span id="lo"></span><span class="l">Potential map (low → high)<small>அழுத்த வரைபடம் (தாழ் → உயர்)</small></span><span id="hi"></span></div>
+<div class="hint"><span class="l" id="hint"></span></div>
+<div class="row" style="margin-top:8px" id="opts"></div>
+<div class="ctl" id="spw"><span class="l">Animation speed<small>அசைவு வேகம்</small></span><b id="spv">1×</b><input type="range" id="sp" min="0" max="3" step=".25" value="1"></div>
+</div>
+
+<div class="card"><div class="tabs" id="tabs"></div>
+<section class="tp on" id="t_meter">
+<h2 class="l">Voltmeter – voltage between two points<small>வோல்ட்மானி – இரு புள்ளிகளுக்கிடையே அழுத்த வேறுபாடு</small></h2><div id="meas"></div>
+<h2 class="l" style="margin-top:12px">Ammeters (in series)<small>அம்பியர்மானிகள் (தொடரில்)</small></h2><div id="ams"></div>
+<h2 class="l" style="margin-top:12px">Circuit summary<small>சுற்றுச் சுருக்கம்</small></h2><div id="sum"></div></section>
+<section class="tp" id="t_part"><h2 class="l">Selected part<small>தேர்ந்த பகுதி</small></h2><div id="selHome"><div id="selCtl"></div></div><div id="selOut"></div></section>
+<section class="tp" id="t_graph">
+<h2 class="l" id="t1"></h2><canvas class="gr" id="g1"></canvas>
+<h2 class="l" id="t2" style="margin-top:12px"></h2><canvas class="gr" id="g2"></canvas>
+<h2 class="l" id="t3" style="margin-top:12px"></h2><canvas class="gr" id="g3"></canvas>
+<h2 class="l" id="t4" style="margin-top:12px"></h2><canvas class="gr" id="g4"></canvas>
+<div class="l" id="swmsg" style="font-size:.8rem;margin-top:10px">Select a resistor, rheostat, potentiometer or battery to see I and V plotted against its value.<small>ஒரு மின்தடை, மாறுதடை, அழுத்தப் பிரிப்பி அல்லது மின்கலத்தைத் தேர்ந்தால் அதன் மதிப்புடன் I, V வரைபடங்கள் வரும்.</small></div>
+<div class="l" style="font-size:.8rem;margin-top:10px">Exam-style sketch graphs from the circuit’s present values (supply switched on at t = 0).<small>சுற்றின் தற்போதைய மதிப்புகளிலிருந்து தேர்வு முறை ஓவிய வரைபடங்கள் (t = 0 இல் மின்னோட்டம் இணைக்கப்படுகிறது).</small></div></section>
+<section class="tp" id="t_laws"><h2 class="l">Kirchhoff’s laws with values<small>மதிப்புகளுடன் கிர்க்ஹோப் விதிகள்</small></h2><div id="kir"></div>
+<div class="law l" style="margin-top:8px"><span><code>V = IR</code> Ohm’s law</span><small>ஓமின் விதி</small></div>
+<div class="law l"><span><code>ΣI<sub>in</sub> = ΣI<sub>out</sub></code> current law (node)</span><small>மின்னோட்ட விதி (முனை)</small></div>
+<div class="law l"><span><code>ΣΔV = 0</code> voltage law (closed loop)</span><small>அழுத்த விதி (மூடிய கண்ணி)</small></div></section>
+<section class="tp" id="t_think"><div class="think"><b class="l">Think about it<small>சிந்தித்துப் பாருங்கள்</small></b><div id="qn" style="font-size:.78rem;color:var(--mut);margin-top:4px"></div><div id="q" style="margin-top:6px"></div>
+<div class="row" style="margin-top:8px"><button class="b" id="qp"><span class="l">◀ Previous<small>முந்தையது</small></span></button><button class="b on" id="rev"><span class="l">Show answer<small>விடையைக் காட்டு</small></span></button><button class="b" id="qx"><span class="l">Next ▶<small>அடுத்தது</small></span></button></div><div class="ans" id="ans"></div></div></section>
+<section class="tp" id="t_save"><h2 class="l">Download as JPEG images<small>JPEG படங்களாகப் பதிவிறக்கு</small></h2>
+<div class="row" style="flex-wrap:wrap;overflow:visible"><button class="b on" id="dc"><span class="l">🖼 Circuit<small>சுற்று</small></span></button><button class="b on" id="dg"><span class="l">📈 Graphs<small>வரைபடங்கள்</small></span></button><button class="b on" id="dv"><span class="l">🔢 Values<small>மதிப்புகள்</small></span></button></div>
+<div class="l" style="font-size:.8rem;margin-top:8px">Three separate images on a white background. Saving works when the page is open inside Claude, and you confirm each download.<small>வெள்ளைப் பின்னணியில் மூன்று தனித்தனிப் படங்கள். Claude இல் பக்கம் திறந்திருக்கும்போது சேமிக்கலாம்; ஒவ்வொரு பதிவிறக்கத்தையும் நீங்கள் உறுதிசெய்ய வேண்டும்.</small></div></section>
+</div>
+<footer>© Abthal Technologies Pvt · Akkaraipattu, Ampara, Eastern Province, Sri Lanka<small>அப்தால் டெக்னாலஜீஸ் பிரைவேட் · அக்கரைப்பற்று, அம்பாறை, கிழக்கு மாகாணம், இலங்கை</small></footer>
+</div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),cv=$('#cv'),TM=44;let cx=cv.getContext('2d'),COLS=14,ROWS=9,BI=1,PAL=null;
+let c=30,els=[],sel=null,mode='select',pend=[],pr=[null,null],opt={vals:true,pot:true,el:false,sp:1},sol={pot:{},deg:{}},BR=[],uid=1,pi=0,fs=11,DT=0,qi=0,tab='meter',G=[],gpz=false,t0=performance.now(),drag=null,sup=false,td=null,nfs=false,dp=null,SM=null;
+const C=k=>(PAL&&PAL[k])||getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const L=(a,b)=>`<span class="l">${a}<small>${b}</small></span>`;
+const kv=(a,b,v,k='')=>`<div class="kv">${L(a,b)}<b class="${k}">${v}</b></div>`;
+const fmt=n=>{const a=Math.abs(n);return a<1e-6?'0':a>=100?n.toFixed(0):a>=10?n.toFixed(1):a>=.1?n.toFixed(2):n.toFixed(3)};
+const P=p=>[(p[0]+.5)*c,(p[1]+.5)*c+TM],cl=(v,m)=>Math.max(0,Math.min(m,v)),gp=(px,py)=>[cl(Math.round(px/c-.5),COLS),cl(Math.round((py-TM)/c-.5),ROWS)];
+const toast=(a,b)=>{const t=$('#toast');t.innerHTML=L(a,b);t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,4500)};
+const add=(t,a,b,v,r,x)=>{const e=Object.assign({id:uid++,t,a,b,v:v??(t==='R'?10:t==='B'?6:t==='V'?20:t==='P'?100:0),r:r??0,on:true,ph:0,ph2:0,ph3:0,I:0,I2:0,Vd:0,m:50,s:.5},x||{});els.push(e);return e};
+const R=(a,b,x,y,v)=>add('R',[a,b],[x,y],v),W=(a,b,x,y)=>add('W',[a,b],[x,y]),B=(a,b,x,y,E,r)=>add('B',[a,b],[x,y],E,r),S=(a,b,x,y)=>add('S',[a,b],[x,y]),Am=(a,b,x,y)=>add('A',[a,b],[x,y]),Vr=(a,b,x,y,v,m)=>add('V',[a,b],[x,y],v,0,{m}),Po=(a,b,x,y,wx,wy,v,s)=>add('P',[a,b],[x,y],v,0,{w:[wx,wy],s});
+const PRE=[
+{n:['Series','தொடர்'],f(){B(2,6,2,2,6,0);R(2,2,6,2,10);R(6,2,10,2,20);W(10,2,10,6);R(10,6,6,6,30);W(6,6,2,6)},qs:[
+ {q:['If R₂ is doubled, what happens to the current and to the voltage across R₁?','R₂ இருமடங்கானால் மின்னோட்டத்திற்கும் R₁ இன் குறுக்கே அழுத்தத்திற்கும் என்ன நிகழும்?'],a:['Current falls (R<sub>total</sub> rises), so V across R₁ (= IR₁) falls; R₂ takes a larger share.','மின்னோட்டம் குறையும்; எனவே R₁ இல் V (= IR₁) குறையும்; R₂ பெரிய பங்கை எடுக்கும்.']},
+ {q:['Which resistor gets the largest voltage? Why?','எந்த மின்தடையில் அதிக அழுத்தம்? ஏன்?'],a:['The largest R (30 Ω): the same I flows, so V = IR is biggest.','பெரிய R (30 Ω): I சமம்; எனவே V = IR பெரிது.']}]},
+{n:['Parallel','சமாந்தரம்'],f(){B(2,6,2,2,12,0);W(2,2,5,2);W(5,2,7,2);W(7,2,9,2);W(2,6,5,6);W(5,6,7,6);W(7,6,9,6);R(5,2,5,6,10);R(7,2,7,6,20);R(9,2,9,6,60)},qs:[
+ {q:['Remove one branch. Does the current in the other branches change?','ஒரு கிளையை நீக்கினால் மற்ற கிளைகளில் மின்னோட்டம் மாறுமா?'],a:['No. Each branch has the same V (= E), so each current is unchanged; only the total current falls.','இல்லை. ஒவ்வொரு கிளையிலும் V சமம் (= E); மொத்த மின்னோட்டம் மட்டுமே குறையும்.']},
+ {q:['Which branch carries the most current and why?','எந்தக் கிளையில் அதிக மின்னோட்டம்? ஏன்?'],a:['The smallest R (10 Ω): same V, so I = V/R is largest.','சிறிய R (10 Ω): V சமம்; எனவே I = V/R பெரிது.']}]},
+{n:['Series–Parallel','தொடர்–சமாந்தரம்'],f(){B(2,6,2,2,12,0);R(2,2,5,2,10);W(5,2,9,2);W(2,6,5,6);W(5,6,9,6);R(5,2,5,6,20);R(9,2,9,6,30)},qs:[
+ {q:['Which resistor dissipates the most power? Check with P = I²R.','எந்த மின்தடை அதிக திறனைப் பரப்புகிறது? P = I²R மூலம் சரிபாருங்கள்.'],a:['R₁ (10 Ω): it carries the total current, so I²R is largest.','R₁ (10 Ω): அது மொத்த மின்னோட்டத்தைக் கொண்டுள்ளது; எனவே I²R அதிகம்.']},
+ {q:['Delete the 30 Ω branch. How does the current through R₁ change?','30 Ω கிளையை நீக்குங்கள். R₁ இல் மின்னோட்டம் எப்படி மாறும்?'],a:['It falls from 0.55 A to 0.40 A (R<sub>eq</sub> rises 22 Ω → 30 Ω).','0.55 A இலிருந்து 0.40 A ஆகக் குறையும் (R<sub>eq</sub> 22 Ω → 30 Ω).']}]},
+{n:['Wheatstone Bridge','வீற்ஸ்டோன் பாலம்'],f(){B(1,6,1,2,10,0);W(1,2,6,2);W(1,6,6,6);R(6,2,3,4,10);R(6,2,9,4,20);R(3,4,6,6,15);R(9,4,6,6,30);R(3,4,9,4,100)},qs:[
+ {q:['Change one arm slightly. In which direction does current flow in the middle resistor?','ஒரு புயத்தை சிறிது மாற்றுங்கள். நடு மின்தடையில் மின்னோட்டம் எத்திசையில் பாயும்?'],a:['Balance needs R₁/R₃ = R₂/R₄ (now V<sub>g</sub> = 0). Otherwise current flows toward the junction at lower potential.','சமநிலைக்கு R₁/R₃ = R₂/R₄ (இப்போது V<sub>g</sub> = 0). இல்லையெனில் தாழ்ந்த அழுத்த முனை நோக்கி மின்னோட்டம் பாயும்.']},
+ {q:['If R₁ = 10, R₂ = 20 and R₃ = 15 Ω, what R₄ balances the bridge?','R₁ = 10, R₂ = 20, R₃ = 15 Ω எனில் பாலத்தைச் சமனாக்கும் R₄ என்ன?'],a:['R₄ = 30 Ω, from R₁/R₃ = R₂/R₄.','R₄ = 30 Ω; R₁/R₃ = R₂/R₄ இலிருந்து.']}]},
+{n:['Internal resistance','அகத்தடை'],f(){B(2,6,2,2,6,2);R(2,2,7,2,4);S(7,2,10,2);W(10,2,10,6);W(10,6,2,6)},qs:[
+ {q:['Open the switch. What is the battery’s terminal voltage when no current flows?','சுவிட்சைத் திறந்தால், மின்னோட்டம் இல்லாதபோது மின்கலத்தின் முனை அழுத்தம் என்ன?'],a:['I = 0, so there are no lost volts: V = E − Ir = E = 6 V.','I = 0; இழந்த அழுத்தம் இல்லை: V = E − Ir = E = 6 V.']},
+ {q:['For which external R is the power in the external circuit maximum?','புறச் சுற்றில் திறன் பெருமமாக இருக்க புற R எவ்வளவு?'],a:['R = r (here 2 Ω): maximum power transfer.','R = r (இங்கு 2 Ω): பெருமத் திறன் மாற்றம்.']}]}];
+const pw=()=>{let Ps=0,Pd=0;els.forEach(e=>{if(e.t==='B'){Ps+=e.v*e.I;Pd+=e.I*e.I*e.r}else if(e.t==='R'||e.t==='V')Pd+=e.I*e.I*Math.max(e.v,1e-3);else if(e.t==='P')Pd+=e.I*e.I*Math.max(e.v*e.s,1e-3)+e.I2*e.I2*Math.max(e.v*(1-e.s),1e-3)});return[Ps,Pd]};
+const GQ=[
+{q:['Predict V<sub>AB</sub> between two nodes with Ohm’s law, then tap A and B with the voltmeter to check.','ஓமின் விதியால் இரு முனைகளுக்கிடையே V<sub>AB</sub> ஐக் கணித்து, வோல்ட்மானியால் A, B ஐத் தொட்டுச் சரிபாருங்கள்.'],a:()=>{const t=pr[0]&&pr[1]?'V_AB = '+fmt(sol.pot[pr[0]]-sol.pot[pr[1]])+' V':null;return t?[t,t]:['Place voltmeter points A and B first.','முதலில் வோல்ட்மானி புள்ளிகள் A, B ஐ இடுங்கள்.']}},
+{q:['Which part carries the largest current? Which the smallest (non-zero)?','எந்தப் பகுதியில் மின்னோட்டம் பெரிது? எதில் மிகச் சிறியது (பூச்சியமற்றது)?'],a:()=>{const ee=els.filter(e=>'RVPB'.includes(e.t)&&Math.abs(e.I)>1e-6).sort((a,b)=>Math.abs(b.I)-Math.abs(a.I));if(!ee.length)return['Nothing flows yet.','இன்னும் மின்னோட்டம் இல்லை.'];const t=`${ee[0].nm} ${fmt(Math.abs(ee[0].I))} A / ${ee[ee.length-1].nm} ${fmt(Math.abs(ee[ee.length-1].I))} A`;return['Largest / smallest: '+t,'பெரியது / சிறியது: '+t]}},
+{q:['Which resistor dissipates the most heat? Verify with P = I²R.','எந்த மின்தடை அதிக வெப்பத்தைப் பரப்புகிறது? P = I²R மூலம் உறுதிசெய்க.'],a:()=>{const ee=els.filter(e=>e.t==='R'||e.t==='V').sort((a,b)=>b.I*b.I*b.v-a.I*a.I*a.v);if(!ee.length)return['No resistor yet.','மின்தடை இல்லை.'];const t=`${ee[0].nm}: ${fmt(ee[0].I*ee[0].I*ee[0].v)} W`;return[t,t]}},
+{q:['Compare power supplied ΣEI with power dissipated ΣI²R. Why are they equal?','வழங்கிய திறன் ΣEI ஐயும் பரவிய திறன் ΣI²R ஐயும் ஒப்பிடுக. ஏன் சமம்?'],a:()=>{const[a,b]=pw();return[`ΣEI = ${fmt(a)} W, ΣI²R = ${fmt(b)} W: energy is conserved.`,`ΣEI = ${fmt(a)} W, ΣI²R = ${fmt(b)} W: சக்தி காக்கப்படுகிறது.`]}},
+{q:['An ideal ammeter has zero resistance and an ideal voltmeter infinite resistance. Why?','சிறந்த அம்பியர்மானிக்குத் தடை பூச்சியம்; சிறந்த வோல்ட்மானிக்கு முடிவிலி. ஏன்?'],a:['An ammeter in series must not change the current; a voltmeter in parallel must not draw current.','அம்பியர்மானி தொடரில் இருப்பதால் மின்னோட்டத்தை மாற்றக்கூடாது; வோல்ட்மானி சமாந்தரத்தில் இருப்பதால் மின்னோட்டத்தை இழுக்கக்கூடாது.']},
+{q:['Double every battery EMF. What happens to every current and to the power?','ஒவ்வொரு மின்கல மின்னியக்கு விசையையும் இருமடங்காக்கினால் மின்னோட்டங்களுக்கும் திறனுக்கும் என்ன நிகழும்?'],a:['Currents ×2 (V = IR is linear); power ×4 (P = I²R).','மின்னோட்டங்கள் ×2 (V = IR நேரியல்); திறன் ×4 (P = I²R).']},
+{q:['In a single-loop circuit, open the switch. What is I, and what voltage appears across the open switch?','ஒற்றைக் கண்ணிச் சுற்றில் சுவிட்சைத் திறந்தால் I என்ன? திறந்த சுவிட்சின் குறுக்கே அழுத்தம் என்ன?'],a:['I = 0, so there is no drop elsewhere: the full EMF appears across the open switch.','I = 0; வேறெங்கும் வீழ்ச்சி இல்லை: திறந்த சுவிட்சின் குறுக்கே முழு EMF தோன்றும்.']}];
+const qs=()=>(pi>=0?PRE[pi].qs:[]).concat(GQ);
+function qUI(){const q=qs(),k=qi%q.length;$('#qn').textContent=(k+1)+' / '+q.length;$('#q').innerHTML=L(q[k].q[0],q[k].q[1]);$('#ans').classList.remove('s')}
+function ansUI(){const q=qs(),x=q[qi%q.length],a=typeof x.a==='function'?x.a():x.a;$('#ans').innerHTML=L(a[0],a[1]);$('#ans').classList.toggle('s')}
+$('#rev').onclick=ansUI;$('#qx').onclick=()=>{qi++;qUI()};$('#qp').onclick=()=>{qi=(qi+qs().length-1)%qs().length;qUI()};
+function load(i){pi=i;els=[];sel=null;pend=[];PRE[i].f();const ox=Math.floor((COLS-12)/2),oy=Math.floor((ROWS-8)/2),sh=p=>p&&[p[0]+ox,p[1]+oy];els.forEach(e=>{e.a=sh(e.a);e.b=sh(e.b);if(e.w)e.w=sh(e.w)});pr=(PRE[i].p||[null,null]).map(k=>k&&sh(k.split(',').map(Number))+'');qi=0;G=[];document.querySelectorAll('#pre button').forEach((b,k)=>b.classList.toggle('on',k===i));selUI();qUI();refresh()}
+function nm(){const k={R:0,V:0,P:0,W:0,B:0,S:0,A:0},pf={R:'R',V:'Rv',P:'Pot',W:'W',B:'E',S:'S',A:'A'};els.forEach(e=>{e.nm=pf[e.t]+(++k[e.t])})}
+function solve(){const idx={},pot={},deg={};let n=0;const nid=k=>(k in idx)?idx[k]:(idx[k]=n++);
+ els.forEach(e=>{e.ka=e.a+'';e.kb=e.b+'';e.A=nid(e.ka);e.B=nid(e.kb);deg[e.ka]=(deg[e.ka]||0)+1;deg[e.kb]=(deg[e.kb]||0)+1;if(e.t==='P'){e.kw=e.w+'';e.Wn=nid(e.kw);deg[e.kw]=(deg[e.kw]||0)+1}});
+ nm();BR=[];if(!els.length)return sol={pot,deg};
+ const bat=els.filter(e=>e.t==='B'),brs=[];
+ els.forEach(e=>{if(e.t==='R'||e.t==='V')brs.push([e.A,e.B,1/Math.max(e.v,1e-3)]);else if(e.t==='P'){brs.push([e.A,e.Wn,1/Math.max(e.v*e.s,1e-3)]);brs.push([e.Wn,e.B,1/Math.max(e.v*(1-e.s),1e-3)])}else if(e.t==='W'||e.t==='A'||(e.t==='S'&&e.on))brs.push([e.A,e.B,1e4]);else if(e.t==='B'){e.H=n++;brs.push([e.H,e.B,1/Math.max(e.r,1e-3)])}});
+ const N=n+bat.length,M=Array.from({length:N},()=>new Array(N+1).fill(0));
+ brs.forEach(([a,b,g])=>{M[a][a]+=g;M[b][b]+=g;M[a][b]-=g;M[b][a]-=g});
+ for(let i=0;i<n;i++)M[i][i]+=1e-9;
+ const gn=bat.length?bat[0].A:0;M[gn][gn]+=1e9;
+ bat.forEach((e,k)=>{const r=n+k;M[e.H][r]+=1;M[e.A][r]-=1;M[r][e.H]+=1;M[r][e.A]-=1;M[r][N]=e.v});
+ for(let i=0;i<N;i++){let p=i;for(let j=i+1;j<N;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i]||1e-18;for(let j=i+1;j<N;j++){const f=M[j][i]/d;if(f)for(let k=i;k<=N;k++)M[j][k]-=f*M[i][k]}}
+ const x=new Array(N).fill(0);for(let i=N-1;i>=0;i--){let s=M[i][N];for(let k=i+1;k<N;k++)s-=M[i][k]*x[k];x[i]=s/(M[i][i]||1e-18)}
+ for(const k in idx)pot[k]=x[idx[k]];
+ const rd=v=>Math.abs(v)<1e-7?0:v,pb=(e,u,v,I,Vd,Rr,tag)=>BR.push({e,u,v,I,Vd,R:Rr,tag});
+ els.forEach(e=>{const va=x[e.A],vb=x[e.B];
+  if(e.t==='R'||e.t==='V'){const Rr=Math.max(e.v,1e-3);e.I=rd((va-vb)/Rr);e.Vd=va-vb;pb(e,e.ka,e.kb,e.I,e.Vd,Rr)}
+  else if(e.t==='P'){const vw=x[e.Wn],r1=Math.max(e.v*e.s,1e-3),r2=Math.max(e.v*(1-e.s),1e-3);e.I=rd((va-vw)/r1);e.I2=rd((vw-vb)/r2);e.Vd=va-vb;e.V1=va-vw;e.V2=vw-vb;pb(e,e.ka,e.kw,e.I,e.V1,r1,'aw');pb(e,e.kw,e.kb,e.I2,e.V2,r2,'wb')}
+  else if(e.t==='B'){e.I=rd((x[e.H]-vb)/Math.max(e.r,1e-3));e.Vd=vb-va;pb(e,e.ka,e.kb,e.I,vb-va,0,'bat')}
+  else if(e.t==='S'&&!e.on){e.I=0;e.Vd=va-vb;pb(e,e.ka,e.kb,0,va-vb,0,'open')}
+  else{e.I=rd((va-vb)*1e4);e.Vd=va-vb;pb(e,e.ka,e.kb,e.I,e.Vd,0,'w')}});
+ return sol={pot,deg}}
+function kcl(k){let i=0,o=0;BR.forEach(b=>{if(!b.I)return;const to=b.I>0?b.v:b.u,fr=b.I>0?b.u:b.v;if(to===k)i+=Math.abs(b.I);else if(fr===k)o+=Math.abs(b.I)});return[i,o]}
+const pn=b=>b.e.nm+(b.tag==='aw'?' ↑':b.tag==='wb'?' ↓':'');
+function kir(){const ns=sel?[sel.ka,sel.kb]:pr.filter(Boolean);let h='';
+ if(!ns.length)return `<div class="l">Select a part, or tap two nodes with the voltmeter, to see the laws with values<small>மதிப்புகளுடன் விதிகளைக் காண ஒரு பகுதியைத் தேர்க, அல்லது வோல்ட்மானியால் இரு முனைகளைத் தொடுக</small></div>`;
+ ns.forEach(k=>{const inn=[],out=[];BR.forEach(b=>{if(!b.I)return;const to=b.I>0?b.v:b.u,fr=b.I>0?b.u:b.v,I=Math.abs(b.I);if(to===k)inn.push([pn(b),I]);else if(fr===k)out.push([pn(b),I])});
+  const si=inn.reduce((s,x)=>s+x[1],0),so=out.reduce((s,x)=>s+x[1],0),j=a=>a.map(x=>x[0]+' '+fmt(x[1])).join(' + ')||'0';
+  h+=`<div class="law l"><span><b>Current law at node (${k})</b></span><small>மின்னோட்ட விதி – முனை (${k})</small></div><div class="kr">ΣI<sub>in</sub> = ${j(inn)} = <b class="i">${fmt(si)} A</b><br>ΣI<sub>out</sub> = ${j(out)} = <b class="i">${fmt(so)} A</b><br>ΣI<sub>in</sub> − ΣI<sub>out</sub> = <b class="g">${fmt(si-so)} A ${Math.abs(si-so)<1e-4?'✓':''}</b></div>`});
+ const b0=sel&&BR.find(b=>b.e===sel);
+ if(b0){const prev={};prev[b0.v]=null;const q=[b0.v];let f=false;while(q.length&&!f){const n=q.shift();for(const b of BR){if(b.e===b0.e)continue;const nx=b.u===n?b.v:b.v===n?b.u:null;if(nx==null||(nx in prev))continue;prev[nx]={b,from:n};if(nx===b0.u){f=true;break}q.push(nx)}}
+  h+=`<div class="law l"><span><b>Voltage law – loop through ${sel.nm}</b></span><small>அழுத்த விதி – ${sel.nm} வழிக் கண்ணி</small></div>`;
+  if(!f)return h+`<div class="kr">No closed loop through this part (circuit open here).</div>`;
+  const path=[];let n=b0.u;while(prev[n]){path.unshift(prev[n]);n=prev[n].from}
+  const seq=[{b:b0,d:1}].concat(path.map(p=>({b:p.b,d:p.b.u===p.from?1:-1})));let tot=0,rows='';
+  seq.forEach(({b,d})=>{const e=b.e;if(e.t==='B'){const E=d*e.v,ir=-d*b.I*e.r;tot+=E+ir;rows+=`<div class="kr">${e.nm}: ${d>0?'+':'−'}E = <b class="v">${fmt(E)} V</b>${e.r?`, −Ir = <b class="v">${fmt(ir)} V</b>`:''}</div>`}
+   else{const ch=-d*b.Vd;tot+=ch;if(Math.abs(ch)>5e-4)rows+=`<div class="kr">${pn(b)}: ${b.tag==='open'?'open switch':`−(${fmt(d*b.I)} A)(${fmt(b.R)} Ω)`} = <b class="v">${fmt(ch)} V</b></div>`}});
+  h+=rows+`<div class="kr">ΣΔV = <b class="g">${fmt(tot)} V ${Math.abs(tot)<1e-3?'✓':''}</b></div>`}
+ return h}
+function refresh(){solve();const bs=els.filter(e=>e.t==='B'),[Ps,Pd]=pw(),It=bs.reduce((s,e)=>s+e.I,0);
+ let h=kv('Total current from battery','மின்கலத்திலிருந்து மொத்த மின்னோட்டம்',fmt(It)+' A','i');
+ if(bs.length===1){const b=bs[0];h+=kv('Terminal voltage V = E − Ir','முனை அழுத்தம் V = E − Ir',fmt(b.Vd)+' V','v')+kv('Lost volts Ir','இழந்த அழுத்தம் Ir',fmt(b.I*b.r)+' V')+kv('Equivalent resistance R<sub>eq</sub>','சமவலுத் தடை R<sub>eq</sub>',It>1e-9?fmt(b.Vd/It)+' Ω':'∞','g')}
+ h+=kv('Power supplied ΣEI','வழங்கிய திறன் ΣEI',fmt(Ps)+' W')+kv('Power dissipated ΣI²R','பரவிய திறன் ΣI²R',fmt(Pd)+' W');
+ if(!bs.length)h='<div class="l">Add a battery to power the circuit<small>சுற்றுக்கு மின்கலம் ஒன்றைச் சேர்க்கவும்</small></div>';
+ $('#sum').innerHTML=h;
+ const [a,b]=pr;let m='';
+ if(!a)m=`<div class="l">Voltmeter mode: tap two nodes<small>வோல்ட்மானி: இரு முனைகளைத் தொடவும்</small></div>`;
+ else{const va=sol.pot[a],vb=b?sol.pot[b]:null;m=kv(`Potential at A (${a})`,'A இன் அழுத்தம்',fmt(va)+' V')+(b?kv(`Potential at B (${b})`,'B இன் அழுத்தம்',fmt(vb)+' V')+kv('V<sub>AB</sub> = V<sub>A</sub> − V<sub>B</sub>','அழுத்த வேறுபாடு V<sub>AB</sub>',fmt(va-vb)+' V','v'):'');
+  const [i,o]=kcl(b||a);m+=kv(`Current law at ${b?'B':'A'}: ΣI in | ΣI out`,'மின்னோட்ட விதி: உள் | வெளி',fmt(i)+' | '+fmt(o)+' A','g')}
+ $('#meas').innerHTML=m;
+ $('#ams').innerHTML=els.filter(e=>e.t==='A').map(e=>kv(e.nm+' reading (a→b)','அளவீடு (a→b)',fmt(e.I)+' A','i')).join('')||`<div class="l">No ammeter yet. Choose Ammeter and tap two points to insert it in series.<small>அம்பியர்மானி இல்லை. அம்பியர்மானியைத் தேர்ந்து இரு புள்ளிகளைத் தொடவும்; அது தொடரில் இணையும்.</small></div>`;
+ const pv=Object.values(sol.pot),lo=Math.min(0,...pv),hi=Math.max(0.001,...pv);$('#lo').textContent=fmt(lo)+' V';$('#hi').textContent=fmt(hi)+' V';
+ const e=sel;$('#selOut').innerHTML=!e?`<div class="l">Tap a part on the circuit<small>சுற்றில் ஒரு பகுதியைத் தொடவும்</small></div>`:
+  kv('Part','பகுதி',NM[e.t][0]+' '+e.nm)+((e.t==='R'||e.t==='V')?kv('Resistance R','மின்தடை R',fmt(e.v)+' Ω'):'')+
+  (e.t==='P'?kv('Total R / position','மொத்த R / நிலை',fmt(e.v)+' Ω / '+Math.round(e.s*100)+' %')+kv('Upper part I, V','மேல் பகுதி I, V',fmt(e.I)+' A, '+fmt(e.V1)+' V','i')+kv('Lower part I, V','கீழ் பகுதி I, V',fmt(e.I2)+' A, '+fmt(e.V2)+' V','i')+kv('Wiper current','நழுவி மின்னோட்டம்',fmt(e.I-e.I2)+' A'):kv('Current I (a→b)','மின்னோட்டம் I (a→b)',fmt(e.I)+' A','i')+kv(e.t==='B'?'Terminal V':'Voltage V','அழுத்த வேறுபாடு V',fmt(e.Vd)+' V','v'))+((e.t==='R'||e.t==='V')?kv('Power P = VI','திறன் P = VI',fmt(e.I*e.Vd)+' W'):'');
+ $('#kir').innerHTML=kir();graphs();
+ const HL={select:['Tap a part to edit · drag it to move','மாற்றத் தொடவும் · நகர்த்த இழுக்கவும்'],probe:['Tap two nodes to read V','V அறிய இரு முனைகளைத் தொடவும்'],del:['Tap a part to remove it','நீக்க ஒரு பகுதியைத் தொடவும்']};let hl=HL[mode];
+ if(!hl){const k=pend.length;hl=mode==='P'?[['Tap track end 1','Tap track end 2','Tap the wiper terminal'][k],['தடப் பாதையின் முதல் முனையைத் தொடவும்','இரண்டாம் முனையைத் தொடவும்','நழுவி முனையைத் தொடவும்'][k]]:mode==='B'?(k?['Tap the + terminal','+ முனையைத் தொடவும்']:['Tap the − terminal first','முதலில் − முனையைத் தொடவும்']):(k?['Tap the 2nd point','2ஆவது புள்ளியைத் தொடவும்']:['Tap two grid points','இரு புள்ளிகளைத் தொடவும்'])}
+ $('#hint').innerHTML=hl[0]+'<small>'+hl[1]+'</small>'}
+const NM={R:['Resistor','மின்தடை'],V:['Rheostat','மாறுதடை'],P:['Potentiometer','அழுத்தப் பிரிப்பி'],W:['Wire','கம்பி'],B:['Battery','மின்கலம்'],S:['Switch','சுவிட்ச்'],A:['Ammeter','அம்பியர்மானி']};
+function selUI(){const e=sel,d=$('#selCtl');if(!e){d.innerHTML='';return}
+ const ctl=(en,ta,k,min,max,st,u)=>`<div class="ctl">${L(en,ta)}<span><input type="number" id="n_${k}" step="${st}" min="${min}" max="${max}" value="${e[k]}" inputmode="decimal"> ${u}</span><input type="range" id="r_${k}" min="${min}" max="${max}" step="${st}" value="${e[k]}"></div>`;
+ d.innerHTML=(e.t==='R'?ctl('Resistance','மின்தடை','v',1,200,1,'Ω'):e.t==='V'?ctl('Resistance','மின்தடை','v',0,e.m,1,'Ω')+ctl('Maximum','பெருமம்','m',10,1000,10,'Ω'):e.t==='P'?ctl('Total resistance','மொத்தத் தடை','v',10,2000,10,'Ω')+ctl('Slider position (from end a)','நழுவி நிலை (முனை a இலிருந்து)','s',0,1,.01,''):e.t==='B'?ctl('EMF E','மின்னியக்கு விசை E','v',0,24,.5,'V')+ctl('Internal resistance r','அகத்தடை r','r',0,5,.1,'Ω'):e.t==='S'?`<button class="b" id="tg">${L(e.on?'Switch: ON (tap to open)':'Switch: OFF (tap to close)',e.on?'சுவிட்ச்: மூடியது (திறக்கத் தொடவும்)':'சுவிட்ச்: திறந்தது (மூடத் தொடவும்)')}</button>`:'')+`<button class="b del" id="rm">${L('Delete part','பகுதியை நீக்கு')}</button>`;
+ ['v','r','m','s'].forEach(k=>{const n=$('#n_'+k),r=$('#r_'+k);if(!n)return;const f=s=>()=>{let x=parseFloat(s.value);if(isNaN(x))return;if(k==='v'&&e.t==='R')x=Math.max(1,x);if(k==='s')x=cl(x,1);e[k]=x;(s===n?r:n).value=x;if(k==='m'){if($('#r_v')){$('#r_v').max=x;$('#n_v').max=x}if(e.v>x){e.v=x;$('#r_v').value=x;$('#n_v').value=x}}refresh()};n.oninput=f(n);r.oninput=f(r)});
+ if($('#tg'))$('#tg').onclick=()=>{e.on=!e.on;selUI();refresh()};
+ $('#rm').onclick=()=>{els=els.filter(q=>q!==e);sel=null;pr=[null,null];selUI();refresh()}}
+function setMode(m){mode=m;pend=[];document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));refresh()}
+const TL=[['select','Select','தேர்வு'],['R','Resistor','மின்தடை'],['V','Rheostat','மாறுதடை'],['P','Potentiometer','அழுத்தப் பிரிப்பி'],['W','Wire','கம்பி'],['B','Battery','மின்கலம்'],['S','Switch','சுவிட்ச்'],['A','Ammeter','அம்பியர்மானி'],['probe','Voltmeter','வோல்ட்மானி'],['del','Delete','நீக்கு']];
+$('#tools').innerHTML=TL.map(t=>`<button class="b${t[0]==='del'?' del':''}" data-m="${t[0]}">${L(t[1],t[2])}</button>`).join('');
+$('#tools').onclick=e=>{if(sup)return;const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('#pre').innerHTML=PRE.map(p=>`<button class="b">${L(p.n[0],p.n[1])}</button>`).join('');
+document.querySelectorAll('#pre button').forEach((b,i)=>b.onclick=()=>load(i));
+const TB=[['meter','Meters','அளவீடுகள்'],['part','Part','பகுதி'],['graph','Graphs','வரைபடம்'],['laws','Laws','விதிகள்'],['think','Think','சிந்தனை'],['save','Save','சேமி']];
+$('#tabs').innerHTML=TB.map(t=>`<button class="b" data-t="${t[0]}">${L(t[1],t[2])}</button>`).join('');
+function setTab(t){tab=t;graphs();document.querySelectorAll('.tp').forEach(s=>s.classList.toggle('on',s.id==='t_'+t));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
+function opts(){$('#opts').innerHTML=[['el',opt.el?['Electron flow','இலத்திரன் ஓட்டம்']:['Conventional current','மரபு மின்னோட்டம்'],0],['vals',['Values','மதிப்புகள்'],opt.vals],['pot',['Potential colours','அழுத்த நிறங்கள்'],opt.pot],['bd',['Board: '+['Normal','Big','Huge'][BI],'பலகை: '+['சாதாரண','பெரிது','மிகப்பெரிது'][BI]],0],['fs',['Full screen landscape','முழுத்திரை (படுக்கை)'],0],['inst',['Install app','செயலியை நிறுவு'],0],['clr',['Clear all','அனைத்தையும் அழி'],0]].map(([k,t,on])=>`<button class="b${on?' on':''}${k==='clr'?' del':''}" data-o="${k}">${L(t[0],t[1])}</button>`).join('')}
+$('#opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.o;
+ if(k==='bd'){const n=(BI+1)%3,[nc,nr]=[[12,8],[14,9],[18,11]][n];if(els.some(e=>[e.a,e.b,e.w].some(p=>p&&(p[0]>nc||p[1]>nr))))toast('Move parts inside the smaller board first','முதலில் பகுதிகளைச் சிறிய பலகைக்குள் நகர்த்துங்கள்');else{BI=n;COLS=nc;ROWS=nr;pr=pr.map(q=>q&&q.split(',').some((v,i)=>+v>(i?nr:nc))?null:q);size();opts();refresh()}return}if(k==='fs')return setFS(true);if(k==='inst'){if(dp){dp.prompt()}else toast('In Chrome: ⋮ menu → Add to Home screen / Install app','Chrome: ⋮ பட்டியல் → முகப்புத் திரையில் சேர் / செயலியை நிறுவு');return}
+ if(k==='clr'){els=[];sel=null;pr=[null,null];selUI()}else opt[k]=!opt[k];opts();refresh()};opts();
+$('#sp').oninput=e=>{opt.sp=+e.target.value;$('#spv').textContent=opt.sp+'×'};
+function setFS(on){const s=$('#sim');if(on){s.classList.add('fs');s.appendChild($('#selCtl'));$('#selCtl').classList.add('ov');(s.requestFullscreen?s.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>{nfs=true;return screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')}).catch(()=>{})}
+ else{s.classList.remove('fs');$('#selHome').appendChild($('#selCtl'));$('#selCtl').classList.remove('ov');nfs=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation.unlock()}catch(x){}}
+ setTimeout(size,150)}
+$('#fsx').onclick=()=>setFS(false);document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&nfs)setFS(false);else setTimeout(size,150)});
+function size(){const f=$('#sim').classList.contains('fs'),w=cv.parentElement.clientWidth-(f?12:20),h=f?innerHeight-$('#tools').offsetHeight-TM-30:1e9;c=Math.min(w/(COLS+1),h/(ROWS+1));const d=devicePixelRatio||1,Wd=c*(COLS+1),Hd=c*(ROWS+1)+TM;cv.width=Wd*d;cv.height=Hd*d;cv.style.width=f?Wd+'px':'100%';cv.style.height=Hd+'px';cx.setTransform(d,0,0,d,0,0);fs=Math.max(10,Math.min(14,c*.34))}
+addEventListener('resize',size);
+function segD(px,py,e){const sg=(x0,y0,x1,y1)=>{const dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((px-x0)*dx+(py-y0)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-x0-t*dx,py-y0-t*dy)},[x0,y0]=P(e.a),[x1,y1]=P(e.b);let d=sg(x0,y0,x1,y1);if(e.t==='P'){const[wx,wy]=P(e.w);d=Math.min(d,sg(x0+(x1-x0)*e.s,y0+(y1-y0)*e.s,wx,wy))}return d}
+const hitEl=(px,py)=>{let e=null,bd=.5*c;els.forEach(q=>{const d=segD(px,py,q);if(d<bd){bd=d;e=q}});return e};
+const hitNode=(px,py)=>{let k=null,bd=.5*c;for(const q in sol.deg){const[x,y]=P(q.split(',').map(Number)),d=Math.hypot(px-x,py-y);if(d<bd){bd=d;k=q}}return k};
+cv.onclick=ev=>{const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top;
+ if(mode==='select')return;
+ if(mode==='del'){const e=hitEl(px,py);if(e){els=els.filter(q=>q!==e);if(sel===e)sel=null;pr=[null,null]}selUI();refresh();return}
+ if(mode==='probe'){let k=null,bd=.7*c;for(const q in sol.pot){const[x,y]=P(q.split(',').map(Number)),d=Math.hypot(px-x,py-y);if(d<bd){bd=d;k=q}}
+  if(k){if(pr[0]&&!pr[1])pr[1]=k;else pr=[k,null];refresh()}return}
+ const g=gp(px,py);if(pend.length&&pend[pend.length-1]+''===g+'')return;pend.push(g);
+ if(pend.length<(mode==='P'?3:2)){refresh();return}
+ sel=add(mode,pend[0],pend[1],undefined,undefined,mode==='P'?{w:pend[2]}:null);pend=[];setMode('select');selUI();setTab('part')};
+cv.addEventListener('pointerdown',ev=>{if(mode!=='select')return;const r=cv.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,k=hitNode(px,py),e=hitEl(px,py);drag={k,e,g0:gp(px,py),moved:false,snap:e?(e.t==='P'?[e.a.slice(),e.b.slice(),e.w.slice()]:[e.a.slice(),e.b.slice()]):null};if(k||e)cv.setPointerCapture(ev.pointerId)});
+cv.addEventListener('pointermove',ev=>{if(!drag||!(drag.k||drag.e))return;const r=cv.getBoundingClientRect(),g=gp(ev.clientX-r.left,ev.clientY-r.top),dx=g[0]-drag.g0[0],dy=g[1]-drag.g0[1];if(!drag.moved&&!dx&&!dy)return;
+ if(drag.k){const nk=g+'';if(nk===drag.k)return;if(els.some(q=>(q.ka===drag.k&&q.kb===nk)||(q.kb===drag.k&&q.ka===nk)))return;els.forEach(q=>{if(q.ka===drag.k)q.a=g.slice();if(q.kb===drag.k)q.b=g.slice();if(q.kw===drag.k)q.w=g.slice()});drag.k=nk}
+ else{const pt=drag.snap,xs=pt.map(p=>p[0]),ys=pt.map(p=>p[1]),ddx=Math.max(-Math.min(...xs),Math.min(COLS-Math.max(...xs),dx)),ddy=Math.max(-Math.min(...ys),Math.min(ROWS-Math.max(...ys),dy));drag.e.a=[pt[0][0]+ddx,pt[0][1]+ddy];drag.e.b=[pt[1][0]+ddx,pt[1][1]+ddy];if(pt[2])drag.e.w=[pt[2][0]+ddx,pt[2][1]+ddy];sel=drag.e}
+ drag.moved=true;refresh()});
+const endDrag=()=>{if(!drag)return;const d=drag;drag=null;if(!d.moved){sel=d.e;if(sel)setTab('part')}selUI();refresh()};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+const ghost=document.createElement('div');ghost.style.cssText='position:fixed;z-index:99;pointer-events:none;padding:6px 12px;border-radius:10px;background:#2563eb;color:#fff;font:700 13px system-ui;display:none';document.body.appendChild(ghost);
+$('#tools').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button');if(!b||!'RVPWBSA'.includes(b.dataset.m))return;td={m:b.dataset.m,x:ev.clientX,y:ev.clientY,on:false,t:b.querySelector('span').firstChild.textContent}});
+document.addEventListener('pointermove',ev=>{if(!td)return;if(!td.on&&Math.hypot(ev.clientX-td.x,ev.clientY-td.y)>10){td.on=true;ghost.textContent=td.t;ghost.style.display='block'}if(td.on){ghost.style.left=(ev.clientX+10)+'px';ghost.style.top=(ev.clientY-34)+'px'}});
+const endTd=ev=>{if(!td)return;const t=td;td=null;ghost.style.display='none';if(!t.on)return;sup=true;setTimeout(()=>sup=false,60);const r=cv.getBoundingClientRect();
+ if(ev.type==='pointerup'&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){const g=gp(ev.clientX-r.left,ev.clientY-r.top),ln=t.m==='P'?4:3,x0=cl(g[0]-1,COLS-ln);sel=add(t.m,[x0,g[1]],[x0+ln,g[1]],undefined,undefined,t.m==='P'?{w:[x0+2,g[1]+2<=ROWS?g[1]+2:g[1]-2]}:null);pr=[null,null];setMode('select');selUI();setTab('part')}};
+document.addEventListener('pointerup',endTd);document.addEventListener('pointercancel',endTd);
+const ah=(x,y,a)=>{cx.save();cx.translate(x,y);cx.rotate(a);cx.beginPath();cx.moveTo(0,0);cx.lineTo(-8,-3.5);cx.lineTo(-8,3.5);cx.closePath();cx.fillStyle=C('--part');cx.fill();cx.restore()};
+function txt(s,x,y,col,b){cx.fillStyle=col;cx.font=(b?'700 ':'600 ')+fs+'px system-ui';cx.fillText(s,x,y)}
+function flow(e,k,xa,ya,xb,yb,I){if(Math.abs(I)<1e-5)return;const Ln=Math.hypot(xb-xa,yb-ya);if(Ln<4)return;const sg=(I>=0?1:-1)*(opt.el?-1:1),cc=opt.el?'#38bdf8':C('--amb');
+ e[k]+=DT*opt.sp*(45+35*Math.min(Math.sqrt(Math.abs(I)),3))/Ln*sg;const n=Math.max(1,Math.round(Ln/(c*.7)));cx.fillStyle=cc;
+ for(let i=0;i<n;i++){const t=(((i/n+e[k])%1)+1)%1;cx.beginPath();cx.arc(xa+(xb-xa)*t,ya+(yb-ya)*t,2.7,0,7);cx.fill()}
+ cx.save();cx.translate(xa+(xb-xa)*.2,ya+(yb-ya)*.2);cx.rotate(Math.atan2(yb-ya,xb-xa)+(sg>0?0:Math.PI));cx.beginPath();cx.moveTo(6,0);cx.lineTo(-4,-5);cx.lineTo(-4,5);cx.closePath();cx.fill();cx.restore()}
+function drawEl(e,lo,hi){
+ const[x0,y0]=P(e.a),[x1,y1]=P(e.b),Ln=Math.hypot(x1-x0,y1-y0),an=Math.atan2(y1-y0,x1-x0),ux=(x1-x0)/Ln,uy=(y1-y0)/Ln;
+ const col=v=>opt.pot?`hsl(${220*(1-(v-lo)/((hi-lo)||1))} 80% 50%)`:C('--part');
+ const zz=e.t==='R'||e.t==='V'||e.t==='P',bw=e.t==='W'?0:e.t==='B'?c*.24:e.t==='A'?c*.9:Math.min(Ln*.6,c*(e.t==='S'?1.3:1.8)),s=(Ln-bw)/2,m=Ln/2;
+ cx.save();cx.translate(x0,y0);cx.rotate(an);cx.lineCap='round';cx.lineJoin='round';
+ if(e===sel){cx.strokeStyle=C('--acc');cx.globalAlpha=.25;cx.lineWidth=14;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Ln,0);cx.stroke();cx.globalAlpha=1}
+ const g=cx.createLinearGradient(0,0,Ln,0);g.addColorStop(0,col(sol.pot[e.ka]));g.addColorStop(1,col(sol.pot[e.kb]));
+ cx.strokeStyle=g;cx.lineWidth=1.8;cx.beginPath();cx.moveTo(0,0);if(e.t==='W')cx.lineTo(Ln,0);else{cx.lineTo(s,0);cx.moveTo(s+bw,0);cx.lineTo(Ln,0)}cx.stroke();
+ cx.strokeStyle=C('--part');cx.fillStyle=C('--card');cx.lineWidth=2;
+ if(zz){const h=c*.2,n=6;cx.beginPath();cx.moveTo(s,0);for(let k=0;k<n;k++)cx.lineTo(s+bw*(k+.5)/n,k%2?h:-h);cx.lineTo(s+bw,0);cx.stroke()}
+ if(e.t==='V'){const xa=s+bw*.08,ya=c*.45,xb=s+bw*.92,yb=-c*.45;cx.beginPath();cx.moveTo(xa,ya);cx.lineTo(xb,yb);cx.stroke();ah(xb,yb,Math.atan2(yb-ya,xb-xa))}
+ if(e.t==='B'){cx.lineWidth=5;cx.beginPath();cx.moveTo(m-.12*c,-.22*c);cx.lineTo(m-.12*c,.22*c);cx.stroke();cx.lineWidth=2.5;cx.beginPath();cx.moveTo(m+.12*c,-.4*c);cx.lineTo(m+.12*c,.4*c);cx.stroke()}
+ if(e.t==='S'){cx.beginPath();cx.arc(s,0,3,0,7);cx.arc(s+bw,0,3,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(s,0);cx.lineTo(e.on?s+bw:s+bw*.85,e.on?0:-bw*.5);cx.stroke()}
+ if(e.t==='A'){cx.beginPath();cx.arc(m,0,.42*c,0,7);cx.fill();cx.stroke()}
+ cx.restore();
+ const mv=Math.abs(e.I)>1e-5,cc=opt.el?'#38bdf8':C('--amb'),mx=(x0+x1)/2,my=(y0+y1)/2;
+ if(e.t==='P'){const tp=s+bw*e.s,T=[x0+ux*tp,y0+uy*tp],Wp=P(e.w);cx.strokeStyle=col(sol.pot[e.kw]);cx.lineWidth=1.8;cx.beginPath();cx.moveTo(Wp[0],Wp[1]);cx.lineTo(T[0],T[1]);cx.stroke();ah(T[0],T[1],Math.atan2(T[1]-Wp[1],T[0]-Wp[0]));cx.strokeStyle=C('--part');cx.fillStyle=C('--card');cx.beginPath();cx.arc(Wp[0],Wp[1],3.5,0,7);cx.fill();cx.stroke();
+  flow(e,'ph',x0,y0,T[0],T[1],e.I);flow(e,'ph2',T[0],T[1],x1,y1,e.I2);flow(e,'ph3',T[0],T[1],Wp[0],Wp[1],e.I-e.I2)}else flow(e,'ph',x0,y0,x1,y1,e.I);
+ if(e.t==='A'){cx.textAlign='center';cx.textBaseline='middle';txt('A',mx,my,C('--amb'),1)}
+ if(!opt.vals)return;
+ let nx=Math.sin(an),ny=-Math.cos(an);if(ny>.001||(Math.abs(ny)<.001&&nx<0)){nx=-nx;ny=-ny}
+ cx.textAlign='center';cx.textBaseline='middle';
+ const put=(arr,sd)=>{cx.font='700 '+fs+'px system-ui';const tw=Math.max(...arr.map(a=>cx.measureText(a[0]).width)),off=Math.abs(nx)*(tw/2+.4*c)+Math.abs(ny)*(.5*c+fs*(arr.length)/2+2);arr.forEach((a,i)=>txt(a[0],mx+sd*nx*off,my+sd*ny*off+(i-(arr.length-1)/2)*(fs+1),a[1],1))};
+ const up=[];if(mv||e.t!=='W')up.push([fmt(e.I)+' A',cc]);if(e.t!=='W'&&e.t!=='A'&&!(e.t==='S'&&e.Vd===0))up.push([fmt(e.Vd)+' V',C('--acc')]);
+ if(e.t==='W'&&Ln<2.4*c)return;put(up,1);
+ if(e.t==='R')put([[fmt(e.v)+' Ω',C('--mut')]],-1);if(e.t==='V')put([[fmt(e.v)+' Ω (0–'+e.m+')',C('--mut')]],-1);if(e.t==='P')put([[fmt(e.v)+' Ω · '+Math.round(e.s*100)+'%',C('--mut')]],-1);
+ if(e.t==='B')put([['E '+fmt(e.v)+' V',C('--mut')]].concat(e.r?[['r '+fmt(e.r)+' Ω',C('--mut')]]:[]),-1);if(e.t==='S')put([[e.on?'ON':'OFF',C('--mut')]],-1);
+ if(e.t==='B'){txt('+',mx+ux*.5*c+nx*.42*c,my+uy*.5*c+ny*.42*c,'#e11d48',1);txt('−',mx-ux*.5*c+nx*.42*c,my-uy*.5*c+ny*.42*c,C('--acc'),1)}}
+function vmBox(){const[a,b]=pr,va=a?sol.pot[a]:0,vb=b?sol.pot[b]:0,v=b?'V_AB = '+fmt(va-vb)+' V':a?'V_A = '+fmt(va)+' V':'V = —',am=(sel&&sel.t==='A'?sel:els.find(e=>e.t==='A')),ai=am?am.nm+' = '+fmt(am.I)+' A':'I = —';
+ const box=(x,lab,val,col)=>{cx.font='700 16px system-ui';const w=Math.max(cx.measureText(val).width,96)+20;cx.fillStyle=C('--card');cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();if(cx.roundRect)cx.roundRect(x,4,w,38,9);else cx.rect(x,4,w,38);cx.fill();cx.stroke();cx.fillStyle=C('--mut');cx.font='600 9.5px system-ui,Latha,Nirmala UI,sans-serif';cx.fillText(lab,x+10,14);cx.fillStyle=col;cx.font='700 16px system-ui';cx.fillText(val,x+10,31);return x+w+6};
+ cx.save();cx.textAlign='left';cx.textBaseline='middle';const x2=box(4,'VOLTMETER · வோல்ட்மானி',v,C('--acc'));box(x2,'AMMETER · அம்பியர்மானி',ai,C('--amb'));cx.restore()}
+function draw(dt){DT=dt;const W=cv.clientWidth,H=cv.clientHeight;cx.clearRect(0,0,W,H);
+ const dense=mode!=='select'&&mode!=='probe'&&mode!=='del';cx.fillStyle=C('--grid');cx.globalAlpha=dense?.9:.3;
+ for(let x=0;x<=COLS;x++)for(let y=0;y<=ROWS;y++){const[px,py]=P([x,y]);cx.beginPath();cx.arc(px,py,dense?2:1.1,0,7);cx.fill()}cx.globalAlpha=1;
+ const pv=Object.values(sol.pot),lo=Math.min(0,...pv),hi=Math.max(0.001,...pv);
+ els.forEach(e=>drawEl(e,lo,hi));
+ for(const k in sol.deg){const[x,y]=P(k.split(',').map(Number));cx.fillStyle=C('--part');cx.beginPath();cx.arc(x,y,sol.deg[k]>2?5.5:3.2,0,7);cx.fill()}
+ pend.forEach(p=>{const[x,y]=P(p);cx.strokeStyle=C('--acc');cx.lineWidth=2.5;cx.beginPath();cx.arc(x,y,9,0,7);cx.stroke()});
+ pr.forEach((k,i)=>{if(!k)return;const[x,y]=P(k.split(',').map(Number)),cl2=i?'#111827':'#e11d48';cx.fillStyle=cl2;cx.beginPath();cx.arc(x,y,10,0,7);cx.fill();cx.fillStyle='#fff';cx.font='700 12px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(i?'B':'A',x,y+.5)});
+ vmBox()}
+function exam(id,o){const g=$('#'+id),w=g.clientWidth,h=g.clientHeight,d=devicePixelRatio||1;if(!w)return;if(g.width!==Math.round(w*d)||g.height!==Math.round(h*d)){g.width=Math.round(w*d);g.height=Math.round(h*d)}const x=g.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);paintExam(x,w,h,o)}
+function paintExam(x,w,h,o){const ink=C('--part'),mut=C('--mut'),X0=58,Y0=16,X1=w-26,Y1=h-30,pts=o.pts;
+ let xmax=Math.max(...pts.map(p=>p[0])),ymin=Math.min(0,...pts.map(p=>p[1])),ymax=Math.max(0,...pts.map(p=>p[1]));if(xmax<=0)xmax=1;if(ymax-ymin<1e-9)ymax=ymin+1;const pad=(ymax-ymin)*.15;ymax+=pad;if(ymin<0)ymin-=pad;
+ const PX=v=>X0+(X1-X0)*v/xmax,PY=v=>Y1-(Y1-Y0)*(v-ymin)/(ymax-ymin),oy=PY(0);x.lineCap='round';x.lineJoin='round';x.setLineDash([]);x.strokeStyle=ink;x.fillStyle=ink;x.lineWidth=1.6;
+ const arrow=(a,b,c2,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c2,d);x.stroke();const t=Math.atan2(d-b,c2-a);x.beginPath();x.moveTo(c2,d);x.lineTo(c2-9*Math.cos(t-.4),d-9*Math.sin(t-.4));x.lineTo(c2-9*Math.cos(t+.4),d-9*Math.sin(t+.4));x.closePath();x.fill()};
+ arrow(X0,Y1+(ymin<0?6:0),X0,Y0-6);arrow(X0-6,oy,X1+14,oy);x.font='600 12px system-ui';x.textBaseline='alphabetic';x.textAlign='left';x.fillText(o.yl,X0+8,Y0+4);x.textAlign='right';x.fillText(o.xl,w-4,oy+(ymin<0?-8:18));x.fillText('O',X0-5,oy+14);
+ if(o.msg){x.fillStyle=mut;x.textAlign='left';x.fillText(o.msg,X0+14,(Y0+Y1)/2);return}
+ x.strokeStyle=o.col;x.lineWidth=2.6;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(PX(p[0]),PY(p[1])):x.moveTo(PX(p[0]),PY(p[1])));x.stroke();
+ if(o.end){x.fillStyle=mut;x.textAlign='center';x.fillText(fmt(xmax),PX(xmax),oy+(ymin<0?-6:16));x.strokeStyle=mut;x.lineWidth=1;x.beginPath();x.moveTo(PX(xmax),oy-3);x.lineTo(PX(xmax),oy+3);x.stroke()}
+ if(o.my!=null){x.setLineDash([4,4]);x.strokeStyle=mut;x.lineWidth=1;const mxp=o.mx!=null?PX(o.mx):X1;x.beginPath();x.moveTo(X0,PY(o.my));x.lineTo(mxp,PY(o.my));if(o.mx!=null)x.lineTo(mxp,oy);x.stroke();x.setLineDash([]);x.fillStyle=o.col;x.font='700 12px system-ui';x.textAlign='right';x.fillText(fmt(o.my)+(o.yu||''),X0-6,PY(o.my)+4);if(o.mx!=null){x.textAlign='center';x.fillText(fmt(o.mx),mxp,oy+(ymin<0?-6:16));x.beginPath();x.arc(mxp,PY(o.my),4.5,0,7);x.fill()}}}
+function sweep(e){const k=e.t==='P'?'s':'v',old=e[k],lo=e.t==='R'?1:0,hi=e.t==='P'?1:e.t==='V'?e.m:e.t==='B'?24:Math.max(e.v*2,10),pI=[],pV=[],ref=els.find(q=>q.t==='A'),uv=!!(pr[0]&&pr[1]);
+ for(let i=0;i<=24;i++){const xv=lo+(hi-lo)*i/24;e[k]=xv;solve();pI.push([xv,ref?ref.I:e.I]);pV.push([xv,uv?sol.pot[pr[0]]-sol.pot[pr[1]]:e.Vd])}
+ e[k]=old;solve();return{pI,pV,old,iOld:ref?ref.I:e.I,vOld:uv?sol.pot[pr[0]]-sol.pot[pr[1]]:e.Vd,uv}}
+function graphSpecs(){const[a,b]=pr,vab=a&&b&&sol.pot[a]!=null&&sol.pot[b]!=null?sol.pot[a]-sol.pot[b]:null,am=els.find(e=>e.t==='A')||(sel&&sel.t!=='W'?sel:null),iv=am?am.I:null,out=[];
+ out.push({id:'g1',t:['Voltage – time (V_AB)','அழுத்தம் – நேரம் (V_AB)'],o:{pts:vab==null?[[0,0],[1,0]]:[[0,0],[.03,vab],[1,vab]],xl:'t',yl:'V',col:'#2563eb',my:vab,yu:' V',msg:vab==null?'Tap two nodes with the Voltmeter':null}});
+ out.push({id:'g2',t:['Current – time ('+(am?am.nm:'ammeter')+')','மின்னோட்டம் – நேரம் ('+(am?am.nm:'அம்பியர்மானி')+')'],o:{pts:iv==null?[[0,0],[1,0]]:[[0,0],[.03,iv],[1,iv]],xl:'t',yl:'I',col:'#d97706',my:iv,yu:' A',msg:iv==null?'Add an Ammeter or select a part':null}});
+ const sw=sel&&'RVPB'.includes(sel.t)?sel:els.find(e=>e.t==='V'||e.t==='P');
+ if(sw){const r=sweep(sw),xl=sw.t==='P'?'position (a→b)':sw.t==='B'?'E (V)':'R (Ω)',tx=sw.t==='P'?'நழுவி நிலை':sw.t==='B'?'E':'R';
+  out.push({id:'g3',t:['Current I against '+(sw.t==='P'?'slider position':sw.t==='B'?'EMF':'resistance')+' of '+sw.nm,sw.nm+' இன் '+tx+' உடன் மின்னோட்டம் I'],o:{pts:r.pI,xl,yl:'I (A)',col:'#d97706',mx:r.old,my:r.iOld,yu:' A',end:1}});
+  out.push({id:'g4',t:[(r.uv?'V_AB':'Voltage across '+sw.nm)+' against '+(sw.t==='P'?'slider position':sw.t==='B'?'EMF':'resistance'),(r.uv?'V_AB':sw.nm+' குறுக்கே அழுத்தம்')+' – '+tx],o:{pts:r.pV,xl,yl:r.uv?'V_AB (V)':'V (V)',col:'#2563eb',mx:r.old,my:r.vOld,yu:' V',end:1}})}
+ return out}
+function graphs(){if(tab!=='graph')return;const sp=graphSpecs();['g1','g2','g3','g4'].forEach((id,i)=>{const s=sp.find(q=>q.id===id),cn=$('#'+id),h2=$('#t'+(i+1));cn.style.display=s?'block':'none';h2.style.display=s?'':'none';if(s){h2.innerHTML=L(s.t[0],s.t[1]);exam(id,s.o)}});$('#swmsg').style.display=sp.length>2?'none':''}
+let DL=null;(window.claude?claude.use('downloads'):Promise.resolve(null)).then(d=>{DL=d}).catch(()=>{});
+const LIGHT={'--card':'#ffffff','--part':'#1e293b','--ink':'#0f1b2d','--mut':'#5b6b82','--line':'#d8e0ee','--acc':'#2563eb','--grid':'#9fb0cc','--amb':'#d97706'};
+function save(cn,name){cn.toBlob(b=>{if(!DL){toast('Saving works when this page is opened inside Claude','Claude இல் பக்கம் திறந்திருக்கும்போது சேமிக்கலாம்');return}DL.save({filename:name,data:b}).catch(e=>{if(!e||e.code!=='declined')toast('Could not save the image','படத்தைச் சேமிக்க இயலவில்லை')})},'image/jpeg',.92)}
+function jpg(w,h){const oc=document.createElement('canvas');oc.width=w*2;oc.height=h*2;const o=oc.getContext('2d');o.setTransform(2,0,0,2,0,0);return[oc,o]}
+const bg=(o,w,h)=>{o.globalCompositeOperation='destination-over';o.fillStyle='#fff';o.fillRect(0,0,w,h);o.globalCompositeOperation='source-over'};
+const tag=(o,w,h)=>{o.fillStyle='#5b6b82';o.font='600 11px system-ui';o.textAlign='right';o.textBaseline='alphabetic';o.fillText('Resistor Circuit Lab · Abthal Technologies',w-8,h-8)};
+$('#dc').onclick=()=>{const w=cv.clientWidth,h=cv.clientHeight,[oc,o]=jpg(w,h),mc=cx,sv=sel,sp=pend;PAL=LIGHT;cx=o;sel=null;pend=[];try{draw(0)}finally{cx=mc;PAL=null;sel=sv;pend=sp}tag(o,w,h);bg(o,w,h);save(oc,'circuit.jpg')};
+$('#dg').onclick=()=>{const sp=graphSpecs(),W=900,H=64+sp.length*290,[oc,o]=jpg(W,H);PAL=LIGHT;try{o.fillStyle='#0f1b2d';o.textAlign='left';o.textBaseline='alphabetic';o.font='700 20px system-ui';o.fillText('Graphs · '+(pi>=0?PRE[pi].n[0]:'Custom circuit'),16,32);
+ sp.forEach((s,i)=>{const y=50+i*290;o.fillStyle='#0f1b2d';o.textAlign='left';o.font='700 15px system-ui';o.fillText(s.t[0],16,y+10);o.fillStyle='#5b6b82';o.font='12px system-ui,Latha,Nirmala UI,sans-serif';o.fillText(s.t[1],16,y+27);o.save();o.translate(10,y+32);paintExam(o,W-20,240,s.o);o.restore()})}finally{PAL=null}tag(o,W,H);bg(o,W,H);save(oc,'graphs.jpg')};
+$('#dv').onclick=()=>{const bs=els.filter(e=>e.t==='B'),[Ps,Pd]=pw(),It=bs.reduce((s,e)=>s+e.I,0),a=[['Total current from battery · மொத்த மின்னோட்டம்',fmt(It)+' A']];
+ if(bs.length===1)a.push(['Terminal voltage · முனை அழுத்தம்',fmt(bs[0].Vd)+' V'],['Equivalent resistance · சமவலுத் தடை',It>1e-9?fmt(bs[0].Vd/It)+' Ω':'∞']);a.push(['Power supplied · வழங்கிய திறன்',fmt(Ps)+' W'],['Power dissipated · பரவிய திறன்',fmt(Pd)+' W']);
+ if(pr[0]&&pr[1])a.push(['Voltmeter V_AB · வோல்ட்மானி',fmt(sol.pot[pr[0]]-sol.pot[pr[1]])+' V']);els.filter(e=>e.t==='A').forEach(e=>a.push([e.nm+' reading · அளவீடு',fmt(e.I)+' A']));
+ const rows=els.filter(e=>e.t!=='W').map(e=>[e.nm,{R:fmt(e.v)+' Ω',V:fmt(e.v)+' Ω (0–'+e.m+')',P:fmt(e.v)+' Ω at '+Math.round(e.s*100)+'%',B:'E '+fmt(e.v)+' V, r '+fmt(e.r)+' Ω',S:e.on?'ON':'OFF',A:'ideal'}[e.t],fmt(e.I)+' A',fmt(e.Vd)+' V',(e.t==='R'||e.t==='V')?fmt(e.I*e.Vd)+' W':'—']),W=900,H=120+a.length*28+(rows.length+1)*28,[oc,o]=jpg(W,H),f='system-ui,Latha,Nirmala UI,sans-serif';
+ o.fillStyle='#fff';o.fillRect(0,0,W,H);o.textBaseline='alphabetic';o.fillStyle='#0f1b2d';o.textAlign='left';o.font='700 20px '+f;o.fillText('Circuit values · '+(pi>=0?PRE[pi].n[0]:'Custom circuit'),16,32);let y=62;
+ a.forEach(r=>{o.font='15px '+f;o.fillStyle='#334155';o.textAlign='left';o.fillText(r[0],16,y);o.textAlign='right';o.font='700 15px '+f;o.fillStyle='#2563eb';o.fillText(r[1],W-16,y);y+=28});y+=14;
+ const X=[16,150,430,590,740];o.fillStyle='#e2e8f0';o.fillRect(8,y-18,W-16,26);o.fillStyle='#0f1b2d';o.font='700 14px '+f;o.textAlign='left';['Part · பகுதி','Value','Current I','Voltage V','Power P'].forEach((t,i)=>o.fillText(t,X[i],y));y+=28;
+ rows.forEach((r,i)=>{if(i%2){o.fillStyle='#f1f5f9';o.fillRect(8,y-18,W-16,26)}o.fillStyle='#0f1b2d';o.font='14px '+f;r.forEach((t,j)=>o.fillText(t,X[j],y));y+=28});tag(o,W,H);save(oc,'values.jpg')};
+(()=>{const ic='data:image/svg+xml;utf8,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' rx='20' fill='#1d4ed8'/><path d='M14 48h14l6-16 10 32 10-32 6 16h22' stroke='white' stroke-width='6' fill='none' stroke-linejoin='round'/></svg>"),m={name:'Resistor Circuit Lab',short_name:'Circuit Lab',start_url:location.href,scope:location.href,display:'standalone',orientation:'any',background_color:'#0b1220',theme_color:'#1d4ed8',icons:[{src:ic,sizes:'any',type:'image/svg+xml',purpose:'any'}]},l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)})();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+let last=performance.now();(function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;draw(dt);requestAnimationFrame(loop)})(last);
+$('#sim').id='sim';size();setTab('meter');setMode('select');load(0);
+</script></body></html>
